@@ -1,4 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ATAN PA</string>
+
+    <string name="gallery_subtitle">Your artworks</string>
+    <string name="new_artwork">New artwork</string>
+    <string name="no_artworks_title">No artworks yet</string>
+    <string name="no_artworks_body">Tap New artwork to start drawing.</string>
+    <string name="open">Open</string>
+    <string name="delete">Delete</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="cancel">Cancel</string>
+    <string name="create">Create</string>
+    <string name="close">Close</string>
+    <string name="done">Done</string>
+    <string name="project_name">Project name</string>
+    <string name="canvas_size">Canvas size</string>
+    <string name="portrait">Portrait 9:16</string>
+    <string name="square">Square 1:1</string>
+    <string name="landscape">Landscape 16:9</string>
+    <string name="delete_project_title">Delete artwork?</string>
+    <string name="delete_project_body">This action cannot be undone.</string>
+    <string name="artwork_default">Artwork %1$d</string>
+    <string name="untitled">Untitled</string>
+    <string name="updated">Updated %1$s</string>
+
+    <string name="back">Back</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="brush">Brush</string>
+    <string name="eraser">Eraser</string>
+    <string name="line">Line</string>
+    <string name="rect">Rectangle</string>
+    <string name="oval">Oval</string>
+    <string name="text">Text</string>
+    <string name="picker">Color picker</string>
+    <string name="layers">Layers</string>
+    <string name="color">Color</string>
+    <string name="size">Size</string>
+    <string name="export">Export</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="fit_screen">Fit to screen</string>
+    <string name="add_layer">Add layer</string>
+    <string name="clear_layer">Clear layer</string>
+    <string name="opacity">Opacity</string>
+    <string name="layer_name">Layer %1$d</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="visible">Visible</string>
+    <string name="hidden">Hidden</string>
+    <string name="delete_layer">Delete layer</string>
+
+    <string name="brush_size">Brush size</string>
+    <string name="presets">Brush presets</string>
+    <string name="preset_pen">Pen</string>
+    <string name="preset_pencil">Pencil</string>
+    <string name="preset_marker">Marker</string>
+    <string name="preset_soft">Soft</string>
+    <string name="preset_neon">Neon</string>
+
+    <string name="text_dialog_title">Add text</string>
+    <string name="text_hint">Type something</string>
+    <string name="add">Add</string>
+
+    <string name="export_title">Export artwork</string>
+    <string name="background">Background</string>
+    <string name="bg_white">White</string>
+    <string name="bg_transparent">Transparent</string>
+    <string name="bg_custom">Current color</string>
+    <string name="resolution">Resolution</string>
+    <string name="save_to_gallery">Save PNG</string>
+    <string name="share">Share</string>
+    <string name="saved_message">Saved to Pictures/ATAN PA</string>
+    <string name="save_failed">Could not save the image</string>
+    <string name="share_failed">Could not share the image</string>
+    <string name="storage_permission">Storage permission is required</string>
+
+    <string name="hue">Hue</string>
+    <string name="saturation">Saturation</string>
+    <string name="brightness">Brightness</string>
+
+    <string name="layer_thumbnail">Layer thumbnail</string>
 </resources>

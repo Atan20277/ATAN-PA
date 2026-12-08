@@ -1,9 +1,16 @@
 package com.atanpa.app.model
 
-import android.graphics.Path
 import androidx.compose.ui.geometry.Offset
 
-enum class ToolMode { BRUSH, ERASER, LINE, RECT, OVAL, TEXT }
+enum class ToolMode { BRUSH, ERASER, LINE, RECT, OVAL, TEXT, PICKER }
+
+enum class BrushPreset { PEN, PENCIL, MARKER, SOFT, NEON }
+
+enum class CanvasPreset(val width: Int, val height: Int) {
+    PORTRAIT(1080, 1920),
+    SQUARE(1080, 1080),
+    LANDSCAPE(1920, 1080),
+}
 
 data class BrushStyle(
     val color: Int,
@@ -26,19 +33,9 @@ class StrokeItem(
     val points: List<Offset>,
     val style: BrushStyle,
     val eraser: Boolean,
-) : DrawItem {
-    val path: Path = Path().apply {
-        val first = points.firstOrNull() ?: return@apply
-        moveTo(first.x, first.y)
-        if (points.size == 1) {
-            lineTo(first.x + 0.1f, first.y + 0.1f)
-        } else {
-            for (i in 1 until points.size) {
-                lineTo(points[i].x, points[i].y)
-            }
-        }
-    }
-}
+    val preset: BrushPreset = BrushPreset.PEN,
+    val pressures: List<Float> = emptyList(),
+) : DrawItem
 
 data class ShapeItem(
     override val layerId: Long,
@@ -55,3 +52,23 @@ data class TextItem(
     val color: Int,
     val textSize: Float,
 ) : DrawItem
+
+data class Project(
+    val id: String,
+    val name: String,
+    val width: Int,
+    val height: Int,
+    val background: Int,
+    val layers: List<Layer>,
+    val items: List<DrawItem>,
+    val updatedAt: Long,
+)
+
+data class ProjectSummary(
+    val id: String,
+    val name: String,
+    val width: Int,
+    val height: Int,
+    val updatedAt: Long,
+    val previewPath: String?,
+)

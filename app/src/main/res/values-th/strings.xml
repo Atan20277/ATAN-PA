@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ATAN PA</string>
+
+    <string name="gallery_subtitle">ผลงานของคุณ</string>
+    <string name="new_artwork">สร้างผลงานใหม่</string>
+    <string name="no_artworks_title">ยังไม่มีผลงาน</string>
+    <string name="no_artworks_body">กด สร้างผลงานใหม่ เพื่อเริ่มวาด</string>
+    <string name="open">เปิด</string>
+    <string name="delete">ลบ</string>
+    <string name="duplicate">ทำสำเนา</string>
+    <string name="cancel">ยกเลิก</string>
+    <string name="create">สร้าง</string>
+    <string name="close">ปิด</string>
+    <string name="done">เสร็จ</string>
+    <string name="project_name">ชื่อโปรเจกต์</string>
+    <string name="canvas_size">ขนาดผ้าใบ</string>
+    <string name="portrait">แนวตั้ง 9:16</string>
+    <string name="square">จัตุรัส 1:1</string>
+    <string name="landscape">แนวนอน 16:9</string>
+    <string name="delete_project_title">ลบผลงานนี้?</string>
+    <string name="delete_project_body">การลบไม่สามารถย้อนกลับได้</string>
+    <string name="artwork_default">ผลงาน %1$d</string>
+    <string name="untitled">ไม่มีชื่อ</string>
+    <string name="updated">แก้ไข %1$s</string>
+
+    <string name="back">กลับ</string>
+    <string name="undo">ย้อนกลับ</string>
+    <string name="redo">ทำซ้ำ</string>
+    <string name="brush">พู่กัน</string>
+    <string name="eraser">ยางลบ</string>
+    <string name="line">เส้นตรง</string>
+    <string name="rect">สี่เหลี่ยม</string>
+    <string name="oval">วงรี</string>
+    <string name="text">ข้อความ</string>
+    <string name="picker">ดูดสี</string>
+    <string name="layers">เลเยอร์</string>
+    <string name="color">สี</string>
+    <string name="size">ขนาด</string>
+    <string name="export">ส่งออก</string>
+    <string name="zoom_in">ซูมเข้า</string>
+    <string name="zoom_out">ซูมออก</string>
+    <string name="fit_screen">พอดีจอ</string>
+    <string name="add_layer">เพิ่มเลเยอร์</string>
+    <string name="clear_layer">ล้างเลเยอร์</string>
+    <string name="opacity">ความทึบ</string>
+    <string name="layer_name">เลเยอร์ %1$d</string>
+    <string name="move_up">เลื่อนขึ้น</string>
+    <string name="move_down">เลื่อนลง</string>
+    <string name="visible">แสดง</string>
+    <string name="hidden">ซ่อน</string>
+    <string name="delete_layer">ลบเลเยอร์</string>
+
+    <string name="brush_size">ขนาดพู่กัน</string>
+    <string name="presets">ชุดพู่กัน</string>
+    <string name="preset_pen">ปากกา</string>
+    <string name="preset_pencil">ดินสอ</string>
+    <string name="preset_marker">มาร์กเกอร์</string>
+    <string name="preset_soft">พู่กันนุ่ม</string>
+    <string name="preset_neon">นีออน</string>
+
+    <string name="text_dialog_title">เพิ่มข้อความ</string>
+    <string name="text_hint">พิมพ์ข้อความ</string>
+    <string name="add">เพิ่ม</string>
+
+    <string name="export_title">ส่งออกผลงาน</string>
+    <string name="background">พื้นหลัง</string>
+    <string name="bg_white">สีขาว</string>
+    <string name="bg_transparent">โปร่งใส</string>
+    <string name="bg_custom">สีปัจจุบัน</string>
+    <string name="resolution">ความละเอียด</string>
+    <string name="save_to_gallery">บันทึก PNG</string>
+    <string name="share">แชร์</string>
+    <string name="saved_message">บันทึกแล้วที่ Pictures/ATAN PA</string>
+    <string name="save_failed">บันทึกภาพไม่สำเร็จ</string>
+    <string name="share_failed">แชร์ภาพไม่สำเร็จ</string>
+    <string name="storage_permission">ต้องอนุญาตให้เข้าถึงพื้นที่จัดเก็บ</string>
+
+    <string name="hue">เฉดสี</string>
+    <string name="saturation">ความอิ่มตัว</string>
+    <string name="brightness">ความสว่าง</string>
+
+    <string name="layer_thumbnail">ตัวอย่างเลเยอร์</string>
+</resources>
