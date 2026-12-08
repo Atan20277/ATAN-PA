@@ -135,8 +135,8 @@ fun GlassIconButton(
 fun GlassChip(
     text: String,
     selected: Boolean,
-    onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(50)
     val fill = if (selected) {
