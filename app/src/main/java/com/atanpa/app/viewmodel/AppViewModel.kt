@@ -91,7 +91,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var brushWidth: Float
         get() = brush.size
         set(value) {
-            setBrush(brush.copy(size = value.coerceIn(1f, 200f)))
+            useBrush(brush.copy(size = value.coerceIn(1f, 200f)))
         }
 
     val preset: BrushPreset
@@ -148,12 +148,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         brushes = BrushLibrary.factory + brushStore.list()
     }
 
-    fun setBrush(spec: BrushSpec) {
+    fun useBrush(spec: BrushSpec) {
         brush = spec.sanitized()
     }
 
     fun selectBrush(spec: BrushSpec) {
-        setBrush(spec)
+        useBrush(spec)
         tool = ToolMode.BRUSH
     }
 
@@ -533,15 +533,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------------------------------------------------------------- symmetry
 
-    fun setSymmetry(mode: SymmetryMode) {
+    fun applySymmetry(mode: SymmetryMode) {
         symmetry = mode
     }
 
-    fun setKaleidoscope(enabled: Boolean) {
+    fun updateKaleidoscope(enabled: Boolean) {
         kaleidoscope = enabled
     }
 
-    fun setVision(mode: VisionMode) {
+    fun updateVision(mode: VisionMode) {
         vision = mode
     }
 

@@ -421,7 +421,7 @@ fun BrushStudioSheet(
     fun update(transform: (BrushSpec) -> BrushSpec) {
         val next = transform(draft).sanitized()
         draft = next
-        vm.setBrush(next)
+        vm.useBrush(next)
     }
 
     val importLauncher = rememberLauncherForActivityResult(
@@ -559,7 +559,7 @@ fun BrushStudioSheet(
                         onClick = {
                             draft = spec
                             nameInput = spec.name
-                            vm.setBrush(spec)
+                            vm.useBrush(spec)
                         },
                     )
                 }
@@ -893,7 +893,7 @@ fun CanvasSheet(vm: AppViewModel, onDismiss: () -> Unit) {
                     GlassChip(
                         text = symmetryLabel(mode),
                         selected = vm.symmetry == mode,
-                        onClick = { vm.setSymmetry(mode) },
+                        onClick = { vm.applySymmetry(mode) },
                     )
                 }
             }
@@ -905,7 +905,7 @@ fun CanvasSheet(vm: AppViewModel, onDismiss: () -> Unit) {
             GlassChip(
                 text = stringResource(R.string.kaleidoscope),
                 selected = vm.kaleidoscope,
-                onClick = { vm.setKaleidoscope(!vm.kaleidoscope) },
+                onClick = { vm.updateKaleidoscope(!vm.kaleidoscope) },
             )
 
             Spacer(Modifier.height(4.dp))
@@ -924,7 +924,7 @@ fun CanvasSheet(vm: AppViewModel, onDismiss: () -> Unit) {
                     GlassChip(
                         text = visionLabel(mode),
                         selected = vm.vision == mode,
-                        onClick = { vm.setVision(mode) },
+                        onClick = { vm.updateVision(mode) },
                     )
                 }
             }
