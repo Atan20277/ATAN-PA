@@ -81,4 +81,76 @@
     <string name="brightness">Brightness</string>
 
     <string name="layer_thumbnail">Layer thumbnail</string>
+
+    <string name="brush_studio">Brush studio</string>
+    <string name="canvas_settings">Canvas &amp; guides</string>
+    <string name="my_brushes">My brushes</string>
+    <string name="brush_name">Brush name</string>
+    <string name="save_brush">Save brush</string>
+    <string name="import_brush">Import .brush</string>
+    <string name="export_brush">Export .brush</string>
+    <string name="delete_brush">Delete brush</string>
+    <string name="brush_saved">Brush saved</string>
+    <string name="brush_imported">Brush imported</string>
+    <string name="brush_import_failed">Could not import brush</string>
+    <string name="brush_export_failed">Could not export brush</string>
+    <string name="grain">Grain</string>
+    <string name="grain_scale">Grain scale</string>
+    <string name="grain_strength">Grain strength</string>
+    <string name="scatter">Scatter</string>
+    <string name="jitter">Jitter</string>
+    <string name="spacing">Spacing</string>
+    <string name="softness">Softness</string>
+    <string name="pressure">Pressure</string>
+    <string name="velocity">Speed</string>
+    <string name="dual_brush">Dual brush</string>
+    <string name="dual_scale">Dual size</string>
+    <string name="dual_offset">Dual offset</string>
+    <string name="smoothing">Smoothing</string>
+
+    <string name="symmetry">Symmetry</string>
+    <string name="symmetry_none">Off</string>
+    <string name="symmetry_vertical">Vertical</string>
+    <string name="symmetry_horizontal">Horizontal</string>
+    <string name="symmetry_quad">Quad</string>
+    <string name="symmetry_radial">Radial %1$d</string>
+    <string name="symmetry_hint">Applies to new strokes only</string>
+    <string name="kaleidoscope">Kaleidoscope</string>
+    <string name="vision_preview">Vision preview</string>
+    <string name="vision_hint">Preview only — export is not affected</string>
+    <string name="vision_normal">Normal</string>
+    <string name="vision_protanopia">Protanopia</string>
+    <string name="vision_deuteranopia">Deuteranopia</string>
+    <string name="vision_tritanopia">Tritanopia</string>
+
+    <string name="harmony">Color harmony</string>
+    <string name="harmony_analogous">Analogous</string>
+    <string name="harmony_complementary">Complementary</string>
+    <string name="harmony_triadic">Triadic</string>
+    <string name="harmony_split">Split</string>
+    <string name="harmony_tetradic">Tetradic</string>
+
+    <string name="blend_mode">Blend mode</string>
+    <string name="blend_normal">Normal</string>
+    <string name="blend_multiply">Multiply</string>
+    <string name="blend_screen">Screen</string>
+    <string name="blend_overlay">Overlay</string>
+    <string name="blend_darken">Darken</string>
+    <string name="blend_lighten">Lighten</string>
+    <string name="blend_add">Add</string>
+
+    <string name="preset_watercolor">Watercolor</string>
+    <string name="preset_oil">Oil</string>
+    <string name="preset_charcoal">Charcoal</string>
+    <string name="preset_pastel">Pastel</string>
+    <string name="preset_ink">Ink</string>
+
+    <string name="grain_none">Off</string>
+    <string name="grain_paper">Paper</string>
+    <string name="grain_canvas">Canvas</string>
+    <string name="grain_noise">Noise</string>
+    <string name="grain_spray">Spray</string>
+    <string name="glow">Glow</string>
+    <string name="brush_imported_count">%1$d brushes imported</string>
+    <string name="abr_readonly_hint">.abr import (experimental): brush tip size only</string>
 </resources>

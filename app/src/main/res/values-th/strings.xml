@@ -81,4 +81,76 @@
     <string name="brightness">ความสว่าง</string>
 
     <string name="layer_thumbnail">ตัวอย่างเลเยอร์</string>
+
+    <string name="brush_studio">สตูดิโอแปรง</string>
+    <string name="canvas_settings">ผ้าใบและไกด์</string>
+    <string name="my_brushes">แปรงของฉัน</string>
+    <string name="brush_name">ชื่อแปรง</string>
+    <string name="save_brush">บันทึกแปรง</string>
+    <string name="import_brush">นำเข้า .brush</string>
+    <string name="export_brush">ส่งออก .brush</string>
+    <string name="delete_brush">ลบแปรง</string>
+    <string name="brush_saved">บันทึกแปรงแล้ว</string>
+    <string name="brush_imported">นำเข้าแปรงแล้ว</string>
+    <string name="brush_import_failed">นำเข้าแปรงไม่สำเร็จ</string>
+    <string name="brush_export_failed">ส่งออกแปรงไม่สำเร็จ</string>
+    <string name="grain">เกรน</string>
+    <string name="grain_scale">ขนาดเกรน</string>
+    <string name="grain_strength">ความแรงเกรน</string>
+    <string name="scatter">กระจาย</string>
+    <string name="jitter">สั่น</string>
+    <string name="spacing">ระยะห่าง</string>
+    <string name="softness">ความนุ่ม</string>
+    <string name="pressure">แรงกด</string>
+    <string name="velocity">ความเร็ว</string>
+    <string name="dual_brush">ดับเบิลแปรง</string>
+    <string name="dual_scale">ขนาดแปรงรอง</string>
+    <string name="dual_offset">ระยะเยื้อง</string>
+    <string name="smoothing">ความเนียน</string>
+
+    <string name="symmetry">สมมาตร</string>
+    <string name="symmetry_none">ปิด</string>
+    <string name="symmetry_vertical">แนวตั้ง</string>
+    <string name="symmetry_horizontal">แนวนอน</string>
+    <string name="symmetry_quad">4 ด้าน</string>
+    <string name="symmetry_radial">รัศมี %1$d</string>
+    <string name="symmetry_hint">มีผลกับเส้นใหม่เท่านั้น</string>
+    <string name="kaleidoscope">คาไลโดสโคป</string>
+    <string name="vision_preview">พรีวิวการมองเห็น</string>
+    <string name="vision_hint">พรีวิวเท่านั้น ไม่กระทบไฟล์ที่ส่งออก</string>
+    <string name="vision_normal">ปกติ</string>
+    <string name="vision_protanopia">ตาบอดสีแดง</string>
+    <string name="vision_deuteranopia">ตาบอดสีเขียว</string>
+    <string name="vision_tritanopia">ตาบอดสีน้ำเงิน</string>
+
+    <string name="harmony">ฮาร์โมนีสี</string>
+    <string name="harmony_analogous">ใกล้เคียง</string>
+    <string name="harmony_complementary">ตรงข้าม</string>
+    <string name="harmony_triadic">สามเหลี่ยม</string>
+    <string name="harmony_split">แยกคู่</string>
+    <string name="harmony_tetradic">สี่เหลี่ยม</string>
+
+    <string name="blend_mode">โหมดผสม</string>
+    <string name="blend_normal">ปกติ</string>
+    <string name="blend_multiply">คูณ</string>
+    <string name="blend_screen">สกรีน</string>
+    <string name="blend_overlay">โอเวอร์เลย์</string>
+    <string name="blend_darken">มืด</string>
+    <string name="blend_lighten">สว่าง</string>
+    <string name="blend_add">เพิ่มแสง</string>
+
+    <string name="preset_watercolor">สีน้ำ</string>
+    <string name="preset_oil">สีน้ำมัน</string>
+    <string name="preset_charcoal">ถ่าน</string>
+    <string name="preset_pastel">พาสเทล</string>
+    <string name="preset_ink">หมึกจีน</string>
+
+    <string name="grain_none">ปิด</string>
+    <string name="grain_paper">กระดาษ</string>
+    <string name="grain_canvas">ผ้าใบ</string>
+    <string name="grain_noise">นอยซ์</string>
+    <string name="grain_spray">สเปรย์</string>
+    <string name="glow">เรืองแสง</string>
+    <string name="brush_imported_count">นำเข้า %1$d แปรง</string>
+    <string name="abr_readonly_hint">นำเข้า .abr (ทดลอง): รองรับเฉพาะขนาดปลายแปรง</string>
 </resources>

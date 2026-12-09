@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.Colorize
 import androidx.compose.material.icons.rounded.CropSquare
 import androidx.compose.material.icons.rounded.FitScreen
+import androidx.compose.material.icons.rounded.GridOn
 import androidx.compose.material.icons.rounded.HorizontalRule
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.Layers
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.rounded.LineWeight
 import androidx.compose.material.icons.rounded.Redo
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -61,7 +63,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
@@ -71,18 +77,26 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.atanpa.app.R
 import com.atanpa.app.canvas.RenderEngine
+import com.atanpa.app.model.LayerBlend
+import com.atanpa.app.model.SymmetryMode
 import com.atanpa.app.model.ToolMode
+import com.atanpa.app.model.VisionMode
 import com.atanpa.app.ui.components.GlassBackground
 import com.atanpa.app.ui.components.GlassIconButton
 import com.atanpa.app.ui.components.GlassPanel
 import com.atanpa.app.ui.theme.GlassColors
 import com.atanpa.app.viewmodel.AppViewModel
 import kotlinx.coroutines.launch
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
 
 @Composable
 fun EditorScreen(vm: AppViewModel) {
@@ -94,6 +108,8 @@ fun EditorScreen(vm: AppViewModel) {
     var showSize by remember { mutableStateOf(false) }
     var showLayers by remember { mutableStateOf(false) }
     var showExport by remember { mutableStateOf(false) }
+    var showBrushes by remember { mutableStateOf(false) }
+    var showCanvas by remember { mutableStateOf(false) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -286,6 +302,16 @@ fun EditorScreen(vm: AppViewModel) {
                         onClick = { showSize = true },
                     )
                     GlassIconButton(
+                        icon = Icons.Rounded.Tune,
+                        contentDescription = stringResource(R.string.brush_studio),
+                        onClick = { showBrushes = true },
+                    )
+                    GlassIconButton(
+                        icon = Icons.Rounded.GridOn,
+                        contentDescription = stringResource(R.string.canvas_settings),
+                        onClick = { showCanvas = true },
+                    )
+                    GlassIconButton(
                         icon = Icons.Rounded.Layers,
                         contentDescription = stringResource(R.string.layers),
                         onClick = { showLayers = true },
@@ -310,6 +336,16 @@ fun EditorScreen(vm: AppViewModel) {
 
     if (showColor) ColorSheet(vm = vm, onDismiss = { showColor = false })
     if (showSize) SizeSheet(vm = vm, onDismiss = { showSize = false })
+    if (showBrushes) {
+        BrushStudioSheet(
+            vm = vm,
+            onDismiss = { showBrushes = false },
+            onMessage = { message ->
+                scope.launch { snackbar.showSnackbar(message) }
+            },
+        )
+    }
+    if (showCanvas) CanvasSheet(vm = vm, onDismiss = { showCanvas = false })
     if (showLayers) LayersSheet(vm = vm, onDismiss = { showLayers = false })
     if (showExport) {
         ExportSheet(
@@ -324,6 +360,13 @@ fun EditorScreen(vm: AppViewModel) {
 
 @Composable
 private fun EditorCanvas(vm: AppViewModel, modifier: Modifier = Modifier) {
+    val visionFilter = remember(vm.vision) {
+        if (vm.vision == VisionMode.NORMAL) {
+            null
+        } else {
+            ColorFilter.colorMatrix(visionMatrix(vm.vision))
+        }
+    }
     Canvas(
         modifier = modifier
             .onSizeChanged { vm.onViewportChanged(it) }
@@ -402,17 +445,50 @@ private fun EditorCanvas(vm: AppViewModel, modifier: Modifier = Modifier) {
                 topLeft = Offset.Zero,
                 size = Size(vm.docWidth.toFloat(), vm.docHeight.toFloat()),
             )
-            drawIntoCanvas { canvas ->
-                RenderEngine.render(
-                    canvas = canvas.nativeCanvas,
-                    width = vm.docWidth.toFloat(),
-                    height = vm.docHeight.toFloat(),
-                    layers = vm.layers,
-                    items = vm.items,
-                    preview = vm.inProgress,
-                    background = null,
+            val composite = vm.compositeImage
+            val inProgress = vm.inProgress
+            val activeLayer = vm.layers.firstOrNull { it.id == vm.activeLayerId }
+            val previewOverCache = activeLayer != null &&
+                activeLayer.blend == LayerBlend.NORMAL &&
+                activeLayer.opacity >= 0.999f &&
+                vm.tool != ToolMode.ERASER
+            if (composite != null && (inProgress.isEmpty() || previewOverCache)) {
+                drawImage(
+                    image = composite,
+                    srcOffset = IntOffset.Zero,
+                    srcSize = IntSize(composite.width, composite.height),
+                    dstOffset = IntOffset.Zero,
+                    dstSize = IntSize(vm.docWidth, vm.docHeight),
+                    colorFilter = visionFilter,
+                    filterQuality = FilterQuality.Medium,
                 )
+                if (inProgress.isNotEmpty()) {
+                    drawIntoCanvas { canvas ->
+                        RenderEngine.render(
+                            canvas = canvas.nativeCanvas,
+                            width = vm.docWidth.toFloat(),
+                            height = vm.docHeight.toFloat(),
+                            layers = vm.layers,
+                            items = emptyList(),
+                            preview = inProgress,
+                            background = null,
+                        )
+                    }
+                }
+            } else {
+                drawIntoCanvas { canvas ->
+                    RenderEngine.render(
+                        canvas = canvas.nativeCanvas,
+                        width = vm.docWidth.toFloat(),
+                        height = vm.docHeight.toFloat(),
+                        layers = vm.layers,
+                        items = vm.items,
+                        preview = inProgress,
+                        background = null,
+                    )
+                }
             }
+            drawSymmetryGuides(vm)
             drawRect(
                 color = Color(0x33FFFFFF),
                 topLeft = Offset.Zero,
@@ -421,4 +497,74 @@ private fun EditorCanvas(vm: AppViewModel, modifier: Modifier = Modifier) {
             )
         }
     }
+}
+
+private fun DrawScope.drawSymmetryGuides(vm: AppViewModel) {
+    val mode = vm.symmetry
+    if (mode == SymmetryMode.NONE) return
+    val w = vm.docWidth.toFloat()
+    val h = vm.docHeight.toFloat()
+    val cx = w / 2f
+    val cy = h / 2f
+    val color = Color(0x55FFFFFF)
+    val lineWidth = 1.2f / vm.scale.coerceAtLeast(0.02f)
+    when (mode) {
+        SymmetryMode.NONE -> Unit
+        SymmetryMode.VERTICAL -> drawLine(
+            color, Offset(cx, 0f), Offset(cx, h), lineWidth
+        )
+        SymmetryMode.HORIZONTAL -> drawLine(
+            color, Offset(0f, cy), Offset(w, cy), lineWidth
+        )
+        SymmetryMode.QUAD -> {
+            drawLine(color, Offset(cx, 0f), Offset(cx, h), lineWidth)
+            drawLine(color, Offset(0f, cy), Offset(w, cy), lineWidth)
+        }
+        SymmetryMode.RADIAL6,
+        SymmetryMode.RADIAL8,
+        SymmetryMode.RADIAL12 -> {
+            val copies = mode.copies
+            val length = hypot(w, h) / 2f
+            for (index in 0 until copies) {
+                val angle = Math.toRadians(360.0 * index / copies)
+                drawLine(
+                    color,
+                    Offset(cx, cy),
+                    Offset(
+                        cx + cos(angle).toFloat() * length,
+                        cy + sin(angle).toFloat() * length,
+                    ),
+                    lineWidth,
+                )
+            }
+        }
+    }
+}
+
+private fun visionMatrix(mode: VisionMode): ColorMatrix = when (mode) {
+    VisionMode.NORMAL -> ColorMatrix()
+    VisionMode.PROTANOPIA -> ColorMatrix(
+        floatArrayOf(
+            0.567f, 0.433f, 0f, 0f, 0f,
+            0.558f, 0.442f, 0f, 0f, 0f,
+            0f, 0.242f, 0.758f, 0f, 0f,
+            0f, 0f, 0f, 1f, 0f,
+        )
+    )
+    VisionMode.DEUTERANOPIA -> ColorMatrix(
+        floatArrayOf(
+            0.625f, 0.375f, 0f, 0f, 0f,
+            0.7f, 0.3f, 0f, 0f, 0f,
+            0f, 0.3f, 0.7f, 0f, 0f,
+            0f, 0f, 0f, 1f, 0f,
+        )
+    )
+    VisionMode.TRITANOPIA -> ColorMatrix(
+        floatArrayOf(
+            0.95f, 0.05f, 0f, 0f, 0f,
+            0f, 0.433f, 0.567f, 0f, 0f,
+            0f, 0.475f, 0.525f, 0f, 0f,
+            0f, 0f, 0f, 1f, 0f,
+        )
+    )
 }

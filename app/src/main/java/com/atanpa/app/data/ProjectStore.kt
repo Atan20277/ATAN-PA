@@ -4,17 +4,22 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.util.JsonReader
+import android.util.JsonToken
 import android.util.JsonWriter
 import androidx.compose.ui.geometry.Offset
 import com.atanpa.app.canvas.RenderEngine
 import com.atanpa.app.model.BrushPreset
+import com.atanpa.app.model.BrushSpec
 import com.atanpa.app.model.BrushStyle
 import com.atanpa.app.model.DrawItem
+import com.atanpa.app.model.GrainType
 import com.atanpa.app.model.Layer
+import com.atanpa.app.model.LayerBlend
 import com.atanpa.app.model.Project
 import com.atanpa.app.model.ProjectSummary
 import com.atanpa.app.model.ShapeItem
 import com.atanpa.app.model.StrokeItem
+import com.atanpa.app.model.SymmetryMode
 import com.atanpa.app.model.TextItem
 import com.atanpa.app.model.ToolMode
 import java.io.File
@@ -106,6 +111,7 @@ class ProjectStore(context: Context) {
             json.name("height").value(project.height.toLong())
             json.name("background").value(project.background.toLong())
             json.name("updatedAt").value(project.updatedAt)
+            json.name("symmetry").value(project.symmetry.name)
 
             json.name("layers").beginArray()
             for (layer in project.layers) {
@@ -114,6 +120,7 @@ class ProjectStore(context: Context) {
                 json.name("name").value(layer.name)
                 json.name("visible").value(layer.visible)
                 json.name("opacity").value(layer.opacity.toDouble())
+                json.name("blend").value(layer.blend.name)
                 json.endObject()
             }
             json.endArray()
@@ -146,6 +153,12 @@ class ProjectStore(context: Context) {
                 json.name("pressures").beginArray()
                 for (pressure in item.pressures) json.value(pressure.toDouble())
                 json.endArray()
+                if (item.speeds.isNotEmpty()) {
+                    json.name("speeds").beginArray()
+                    for (speed in item.speeds) json.value(speed.toDouble())
+                    json.endArray()
+                }
+                item.brush?.let { brush -> writeBrush(json, brush) }
                 json.endObject()
             }
 
@@ -183,6 +196,30 @@ class ProjectStore(context: Context) {
         }
     }
 
+    private fun writeBrush(json: JsonWriter, brush: BrushSpec) {
+        json.name("brush").beginObject()
+        json.name("id").value(brush.id)
+        json.name("name").value(brush.name)
+        json.name("preset").value(brush.preset.name)
+        json.name("size").value(brush.size.toDouble())
+        json.name("opacity").value(brush.opacity.toDouble())
+        json.name("softness").value(brush.softness.toDouble())
+        json.name("grain").value(brush.grain.name)
+        json.name("grainScale").value(brush.grainScale.toDouble())
+        json.name("grainStrength").value(brush.grainStrength.toDouble())
+        json.name("scatter").value(brush.scatter.toDouble())
+        json.name("jitter").value(brush.jitter.toDouble())
+        json.name("spacing").value(brush.spacing.toDouble())
+        json.name("pressureSize").value(brush.pressureSize.toDouble())
+        json.name("velocitySize").value(brush.velocitySize.toDouble())
+        json.name("dual").value(brush.dual)
+        json.name("dualScale").value(brush.dualScale.toDouble())
+        json.name("dualOffset").value(brush.dualOffset.toDouble())
+        json.name("glow").value(brush.glow)
+        json.name("smoothing").value(brush.smoothing.toDouble())
+        json.endObject()
+    }
+
     private fun readProject(file: File): Project? {
         if (!file.exists()) return null
         return try {
@@ -194,6 +231,7 @@ class ProjectStore(context: Context) {
                 var height = 1920
                 var background = 0xFFFFFFFF.toInt()
                 var updatedAt = 0L
+                var symmetry = SymmetryMode.NONE
                 val layers = ArrayList<Layer>()
                 val items = ArrayList<DrawItem>()
 
@@ -206,6 +244,7 @@ class ProjectStore(context: Context) {
                         "height" -> height = json.nextLong().toInt()
                         "background" -> background = json.nextLong().toInt()
                         "updatedAt" -> updatedAt = json.nextLong()
+                        "symmetry" -> symmetry = parseSymmetry(json.nextString())
                         "layers" -> {
                             json.beginArray()
                             while (json.hasNext()) layers.add(readLayer(json))
@@ -232,6 +271,7 @@ class ProjectStore(context: Context) {
                     layers = layers,
                     items = items,
                     updatedAt = updatedAt,
+                    symmetry = symmetry,
                 )
             }
         } catch (t: Throwable) {
@@ -244,6 +284,7 @@ class ProjectStore(context: Context) {
         var name = "Layer"
         var visible = true
         var opacity = 1f
+        var blend = LayerBlend.NORMAL
         json.beginObject()
         while (json.hasNext()) {
             when (json.nextName()) {
@@ -251,11 +292,12 @@ class ProjectStore(context: Context) {
                 "name" -> name = json.nextString()
                 "visible" -> visible = json.nextBoolean()
                 "opacity" -> opacity = json.nextDouble().toFloat()
+                "blend" -> blend = parseBlend(json.nextString())
                 else -> json.skipValue()
             }
         }
         json.endObject()
-        return Layer(id, name, visible, opacity)
+        return Layer(id, name, visible, opacity, blend)
     }
 
     private fun readItem(json: JsonReader): DrawItem? {
@@ -276,7 +318,8 @@ class ProjectStore(context: Context) {
         var posY = 0f
         val points = ArrayList<Offset>()
         val pressures = ArrayList<Float>()
-        var startX2 = 0f
+        val speeds = ArrayList<Float>()
+        var brush: BrushSpec? = null
 
         json.beginObject()
         while (json.hasNext()) {
@@ -328,6 +371,12 @@ class ProjectStore(context: Context) {
                     while (json.hasNext()) pressures.add(json.nextDouble().toFloat())
                     json.endArray()
                 }
+                "speeds" -> {
+                    json.beginArray()
+                    while (json.hasNext()) speeds.add(json.nextDouble().toFloat())
+                    json.endArray()
+                }
+                "brush" -> brush = readBrush(json)
                 else -> json.skipValue()
             }
         }
@@ -341,6 +390,8 @@ class ProjectStore(context: Context) {
                 eraser = eraser,
                 preset = preset,
                 pressures = pressures,
+                speeds = speeds,
+                brush = brush,
             )
             "shape" -> ShapeItem(
                 layerId = layerId,
@@ -360,6 +411,81 @@ class ProjectStore(context: Context) {
         }
     }
 
+    private fun readBrush(json: JsonReader): BrushSpec? {
+        if (json.peek() == JsonToken.NULL) {
+            json.skipValue()
+            return null
+        }
+        var id = "imported"
+        var name = "Imported Brush"
+        var preset = BrushPreset.PEN
+        var size = 12f
+        var opacity = 1f
+        var softness = 0f
+        var grain = GrainType.NONE
+        var grainScale = 1f
+        var grainStrength = 0f
+        var scatter = 0f
+        var jitter = 0f
+        var spacing = 0.18f
+        var pressureSize = 0.6f
+        var velocitySize = 0f
+        var dual = false
+        var dualScale = 0.45f
+        var dualOffset = 0.6f
+        var glow = false
+        var smoothing = 0.3f
+
+        json.beginObject()
+        while (json.hasNext()) {
+            when (json.nextName()) {
+                "id" -> id = json.nextString()
+                "name" -> name = json.nextString()
+                "preset" -> preset = parsePreset(json.nextString())
+                "size" -> size = json.nextDouble().toFloat()
+                "opacity" -> opacity = json.nextDouble().toFloat()
+                "softness" -> softness = json.nextDouble().toFloat()
+                "grain" -> grain = parseGrain(json.nextString())
+                "grainScale" -> grainScale = json.nextDouble().toFloat()
+                "grainStrength" -> grainStrength = json.nextDouble().toFloat()
+                "scatter" -> scatter = json.nextDouble().toFloat()
+                "jitter" -> jitter = json.nextDouble().toFloat()
+                "spacing" -> spacing = json.nextDouble().toFloat()
+                "pressureSize" -> pressureSize = json.nextDouble().toFloat()
+                "velocitySize" -> velocitySize = json.nextDouble().toFloat()
+                "dual" -> dual = json.nextBoolean()
+                "dualScale" -> dualScale = json.nextDouble().toFloat()
+                "dualOffset" -> dualOffset = json.nextDouble().toFloat()
+                "glow" -> glow = json.nextBoolean()
+                "smoothing" -> smoothing = json.nextDouble().toFloat()
+                else -> json.skipValue()
+            }
+        }
+        json.endObject()
+
+        return BrushSpec(
+            id = id,
+            name = name,
+            preset = preset,
+            size = size,
+            opacity = opacity,
+            softness = softness,
+            grain = grain,
+            grainScale = grainScale,
+            grainStrength = grainStrength,
+            scatter = scatter,
+            jitter = jitter,
+            spacing = spacing,
+            pressureSize = pressureSize,
+            velocitySize = velocitySize,
+            dual = dual,
+            dualScale = dualScale,
+            dualOffset = dualOffset,
+            glow = glow,
+            smoothing = smoothing,
+        ).sanitized()
+    }
+
     private fun parsePreset(name: String): BrushPreset = try {
         BrushPreset.valueOf(name)
     } catch (t: Throwable) {
@@ -370,5 +496,23 @@ class ProjectStore(context: Context) {
         ToolMode.valueOf(name)
     } catch (t: Throwable) {
         ToolMode.LINE
+    }
+
+    private fun parseBlend(name: String): LayerBlend = try {
+        LayerBlend.valueOf(name)
+    } catch (t: Throwable) {
+        LayerBlend.NORMAL
+    }
+
+    private fun parseSymmetry(name: String): SymmetryMode = try {
+        SymmetryMode.valueOf(name)
+    } catch (t: Throwable) {
+        SymmetryMode.NONE
+    }
+
+    private fun parseGrain(name: String): GrainType = try {
+        GrainType.valueOf(name)
+    } catch (t: Throwable) {
+        GrainType.NONE
     }
 }
